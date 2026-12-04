@@ -16,8 +16,8 @@ case "$DPG_DATA_MODE" in
     docker volume create "$data_source"
     ;;
   bind)
+    # docker run -v creates the folder if it does not exist
     data_source="$DPG_DATA_DIR/postgres-$DOCKER_POSTGRES_VERSION-$port"
-    mkdir -p "$data_source"
     ;;
   *)
     echo "Invalid DPG_DATA_MODE='$DPG_DATA_MODE' (use 'volume' or 'bind')" >&2
