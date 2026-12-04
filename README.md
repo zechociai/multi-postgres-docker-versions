@@ -5,22 +5,25 @@
 
 ## Configuration
 
-Defaults live in **dpg.conf** and are read by **dpg_start**. To override them locally without versioning, create **dpg.local.conf** (git-ignored) with the same variables. Variables already exported in your shell win over both files:
+Defaults live in **dpg.conf.template** (versioned). The first time you run any `dpg_*` command it is copied to **dpg.conf**, which is git-ignored: edit that one to customize each machine. Variables missing from an older **dpg.conf** fall back to the template. Variables already exported in your shell win over both:
 
 ```sh
-DPG_DATA_MODE=bind dpg_start
+DPG_DATA_MODE=volume dpg_start
 ```
 
 | Variable | Default | Description |
 |---|---|---|
-| `DPG_DATA_MODE` | `bind` | `bind`: folder on the host, `$DPG_DATA_DIR/postgres-<version>-<port>`. `volume`: Docker named volume inside the VM (recommended on macOS with Colima, set it in `dpg.local.conf`) |
+| `DPG_DATA_MODE` | `bind` | `bind`: folder on the host, `$DPG_DATA_DIR/postgres-<version>-<port>`. `volume`: Docker named volume inside the VM (recommended on macOS with Colima, set it in `dpg.conf`) |
 | `DPG_DATA_DIR` | `~/docker/postgres/data` | Parent folder used when `DPG_DATA_MODE=bind` |
 | `DPG_DUMPS_DIR` | `~/docker/postgres/dumps` | Dumps folder, mounted at the same path inside the container |
 | `DPG_RESTART_POLICY` | `unless-stopped` | Docker restart policy (`no`, `on-failure`, `always`, `unless-stopped`). With `unless-stopped` the container comes back after a Colima/Mac restart; `dpg_stop` removes it, so it stays gone |
+| `DPG_PGVECTOR` | `false` | Build the image with the pgvector extension (same as `dpg_build <version> --pgvector`) |
 
 On Linux/WSL2 keep the project (and `DPG_DATA_DIR`) inside the Linux filesystem, e.g. `~/docker/postgres`, not under `/mnt/c`. The folder used to be named `postgres-<version>` (no port): rename it to `postgres-<version>-<port>` to keep existing data.
 
 Switching `DPG_DATA_MODE` does **not** migrate data: the new location starts empty. Use `pg_dump`/`pg_restore` to move databases between modes.
+
+The `commands/` scripts (psql, pg_dump, ...) do not create **dpg.conf**; they only use the running container.
 
 ## dpg_build
 
@@ -42,6 +45,8 @@ dpg_build 17 --pgvector
 # or, for dpg_set_version (which runs dpg_build for you)
 DPG_PGVECTOR=true dpg_set_version 17 5432
 ```
+
+To always build with pgvector on a machine, set `DPG_PGVECTOR=true` in **dpg.conf**.
 
 The pgvector version is pinned in the Dockerfile (**PGVECTOR_VERSION**) and can be overridden with `--build-arg`. Note that the image tag is the same with or without the flag, so a plain `dpg_build 17` replaces a pgvector image by one without it.
 
