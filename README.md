@@ -33,6 +33,16 @@ Will build the image **postgres-docker-17**;
 dpg_build 17 
 ```
 
+Add **--pgvector** to build a custom image with the [pgvector](https://github.com/pgvector/pgvector) extension (off by default; needed e.g. by sousmile-ai):
+
+```sh
+dpg_build 17 --pgvector
+# or, for dpg_set_version (which runs dpg_build for you)
+DPG_PGVECTOR=true dpg_set_version 17 5432
+```
+
+The pgvector version is pinned in the Dockerfile (**PGVECTOR_VERSION**) and can be overridden with `--build-arg`. Note that the image tag is the same with or without the flag, so a plain `dpg_build 17` replaces a pgvector image by one without it.
+
 ## dpg_start
 
 The command dpg_start starts a new docker container based on the ENV variables **$DOCKER_POSTGRES_VERSION** and **$DOCKER_POSTGRES_PORT**:
