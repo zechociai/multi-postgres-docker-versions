@@ -1,7 +1,9 @@
 #!/bin/bash
 
+. "$(dirname "$0")/load_config.sh"
+
 # Usage: build.sh <version> [--pgvector]
-# DPG_PGVECTOR=true is equivalent to --pgvector (handy with dpg_set_version).
+# DPG_PGVECTOR=true (env or dpg.conf) is equivalent to --pgvector.
 
 version=$1
 shift

@@ -1,5 +1,7 @@
 #!/bin/bash
 
+. "$(dirname "$0")/load_config.sh"
+
 VERSION=$1
 PORT=$2
 
