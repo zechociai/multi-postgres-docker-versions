@@ -33,6 +33,7 @@ docker run \
   $env_vars \
   -p $port:$port \
   -d \
+  --restart "${DPG_RESTART_POLICY:-no}" \
   -v "$DPG_DUMPS_DIR:$DPG_DUMPS_DIR" \
   -v "$data_source:/var/lib/postgresql/data" \
   --name postgres-docker-$DOCKER_POSTGRES_VERSION-$port \
