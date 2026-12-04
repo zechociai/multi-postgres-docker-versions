@@ -90,3 +90,9 @@ dpg_running
 # createdb, createuser, pg_dump, pg_restore, psql and etc
 
 These commands will work based on the ENV variables **$DOCKER_POSTGRES_VERSION** and **$DOCKER_POSTGRES_PORT**.
+
+`PGPASSWORD` and `PGSSLMODE`, when set in your shell, are forwarded to the command inside the container (docker reads the value from the calling process, so the password is not exposed in the command line). Useful to dump a remote database without recreating the container:
+
+```sh
+PGPASSWORD="..." PGSSLMODE=require pg_dump -h remote-host -U user -d database -Fc -f /path/to/dumps/db.dump
+```
