@@ -16,6 +16,7 @@ DPG_DATA_MODE=bind dpg_start
 | `DPG_DATA_MODE` | `volume` | `volume`: Docker named volume inside the VM (most reliable on Colima). `bind`: folder on the Mac, `$DPG_DATA_DIR/postgres-<version>-<port>` |
 | `DPG_DATA_DIR` | `~/docker/postgres/data` | Parent folder used when `DPG_DATA_MODE=bind` |
 | `DPG_DUMPS_DIR` | `~/docker/postgres/dumps` | Dumps folder, mounted at the same path inside the container |
+| `DPG_RESTART_POLICY` | `unless-stopped` | Docker restart policy (`no`, `on-failure`, `always`, `unless-stopped`). With `unless-stopped` the container comes back after a Colima/Mac restart; `dpg_stop` removes it, so it stays gone |
 
 Switching `DPG_DATA_MODE` does **not** migrate data: the new location starts empty. Use `pg_dump`/`pg_restore` to move databases between modes.
 
