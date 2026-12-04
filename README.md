@@ -3,6 +3,22 @@
 1. Copy and paste the **aliases** file content into your **.bashrc**, you can change **$DOCKER_POSTGRES_VERSION** if needed;
 2. Reload your shell context;
 
+## Configuration
+
+Defaults live in **dpg.conf** and are read by **dpg_start**. To override them locally without versioning, create **dpg.local.conf** (git-ignored) with the same variables. Variables already exported in your shell win over both files:
+
+```sh
+DPG_DATA_MODE=bind dpg_start
+```
+
+| Variable | Default | Description |
+|---|---|---|
+| `DPG_DATA_MODE` | `volume` | `volume`: Docker named volume inside the VM (most reliable on Colima). `bind`: folder on the Mac, `$DPG_DATA_DIR/postgres-<version>-<port>` |
+| `DPG_DATA_DIR` | `~/docker/postgres/data` | Parent folder used when `DPG_DATA_MODE=bind` |
+| `DPG_DUMPS_DIR` | `~/docker/postgres/dumps` | Dumps folder, mounted at the same path inside the container |
+
+Switching `DPG_DATA_MODE` does **not** migrate data: the new location starts empty. Use `pg_dump`/`pg_restore` to move databases between modes.
+
 ## dpg_build
 
 The command dpg_build will build a new docker image based on postgres official dockerhub image with **"$version-alpine"** tag:
