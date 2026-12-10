@@ -17,6 +17,11 @@ DPG_DATA_DIR="$HOME/docker/postgres/data"
 # Dumps folder, mounted at the same path inside the container
 DPG_DUMPS_DIR="$HOME/docker/postgres/dumps"
 
+# Host address the Postgres port is published on. The container trusts every connection
+# (no password), so the default only accepts connections from this machine. Use 0.0.0.0 to
+# expose it to the network.
+DPG_BIND_ADDRESS=127.0.0.1
+
 # Docker restart policy for the container: no | on-failure | always | unless-stopped
 # unless-stopped brings Postgres back after a Colima/Mac restart, but not after an explicit docker stop.
 DPG_RESTART_POLICY=unless-stopped

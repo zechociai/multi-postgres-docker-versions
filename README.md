@@ -16,6 +16,7 @@ DPG_DATA_MODE=volume dpg_start
 | `DPG_DATA_MODE` | `bind` | `bind`: folder on the host, `$DPG_DATA_DIR/postgres-<version>-<port>`. `volume`: Docker named volume inside the VM (recommended on macOS with Colima, set it in `dpg.conf`) |
 | `DPG_DATA_DIR` | `~/docker/postgres/data` | Parent folder used when `DPG_DATA_MODE=bind` |
 | `DPG_DUMPS_DIR` | `~/docker/postgres/dumps` | Dumps folder, mounted at the same path inside the container |
+| `DPG_BIND_ADDRESS` | `127.0.0.1` | Host address the port is published on. The container trusts every connection (no password), so by default only this machine can connect. Set `0.0.0.0` to expose it to the network |
 | `DPG_RESTART_POLICY` | `unless-stopped` | Docker restart policy (`no`, `on-failure`, `always`, `unless-stopped`). With `unless-stopped` the container comes back after a Colima/Mac restart; `dpg_stop` removes it, so it stays gone |
 | `DPG_PGVECTOR` | `false` | Build the image with the pgvector extension (same as `dpg_build <version> --pgvector`) |
 
@@ -57,6 +58,10 @@ The command dpg_start starts a new docker container based on the ENV variables *
 ```sh
   dpg_start
 ```
+
+Postgres always listens on 5432 inside the container; **$DOCKER_POSTGRES_PORT** is the port published on the host. Containers created before this change listened on **$DOCKER_POSTGRES_PORT** inside too: recreate them (`dpg_stop` + `dpg_start`, data is kept) so the `psql`/`pg_dump` wrappers work on ports other than 5432.
+
+For Postgres 18+, the data volume/folder is mounted at `/var/lib/postgresql` (the official images moved PGDATA to `/var/lib/postgresql/<major>/docker`).
 
 Will run the container **postgres-docker-17-5432**:
 

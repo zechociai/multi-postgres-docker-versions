@@ -3,10 +3,8 @@
 . "$(dirname "$0")/load_config.sh"
 
 port="5432"
-# -e PGPASSWORD=""
-env_vars=$@
 
-if [ ! -z $DOCKER_POSTGRES_PORT ]; then
+if [ -n "$DOCKER_POSTGRES_PORT" ]; then
   port="$DOCKER_POSTGRES_PORT"
 fi
 
@@ -25,16 +23,24 @@ case "$DPG_DATA_MODE" in
     ;;
 esac
 
+# Postgres 18+ images keep PGDATA in /var/lib/postgresql/<major>/docker and refuse to start
+# with a mount at the old /var/lib/postgresql/data.
+data_target="/var/lib/postgresql/data"
+major="${DOCKER_POSTGRES_VERSION%%[!0-9]*}"
+if [ -n "$major" ] && [ "$major" -ge 18 ]; then
+  data_target="/var/lib/postgresql"
+fi
+
 docker run \
   --shm-size 1gb \
   -e "POSTGRES_USER=postgres" \
   -e "POSTGRES_PASSWORD=root" \
   -e "POSTGRES_HOST_AUTH_METHOD=trust" \
-  $env_vars \
-  -p $port:$port \
+  "$@" \
+  -p "$DPG_BIND_ADDRESS:$port:5432" \
   -d \
   --restart "${DPG_RESTART_POLICY:-no}" \
   -v "$DPG_DUMPS_DIR:$DPG_DUMPS_DIR" \
-  -v "$data_source:/var/lib/postgresql/data" \
-  --name postgres-docker-$DOCKER_POSTGRES_VERSION-$port \
-  postgres-docker-$DOCKER_POSTGRES_VERSION -p $port
+  -v "$data_source:$data_target" \
+  --name "postgres-docker-$DOCKER_POSTGRES_VERSION-$port" \
+  "postgres-docker-$DOCKER_POSTGRES_VERSION"
