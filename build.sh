@@ -20,7 +20,7 @@ for arg in "$@"; do
   esac
 done
 
-docker buildx build -f ~/docker/postgres/Dockerfile \
-  --build-arg DOCKER_POSTGRES_VERSION=$version \
-  --build-arg WITH_PGVECTOR=$pgvector \
-  -t postgres-docker-${version}:latest .
+docker buildx build -f "$DPG_HOME/Dockerfile" \
+  --build-arg "DOCKER_POSTGRES_VERSION=$version" \
+  --build-arg "WITH_PGVECTOR=$pgvector" \
+  -t "postgres-docker-${version}:latest" "$DPG_HOME"
