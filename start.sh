@@ -8,6 +8,27 @@ if [ -n "$DOCKER_POSTGRES_PORT" ]; then
   port="$DOCKER_POSTGRES_PORT"
 fi
 
+container_name="postgres-docker-$DOCKER_POSTGRES_VERSION-$port"
+
+case "$(docker inspect -f '{{.State.Status}}' "$container_name" 2>/dev/null)" in
+  "") ;;
+  running)
+    echo "$container_name is already running"
+    exit 0
+    ;;
+  created)
+    # Left behind by a docker run that failed before starting (e.g. port already allocated)
+    docker rm "$container_name" >/dev/null
+    ;;
+  *)
+    if [ $# -gt 0 ]; then
+      echo "Starting the existing $container_name; ignoring: $* (dpg_stop and dpg_start again to apply them)" >&2
+    fi
+    docker start "$container_name"
+    exit $?
+    ;;
+esac
+
 case "$DPG_DATA_MODE" in
   volume)
     data_source="postgres-docker-$DOCKER_POSTGRES_VERSION-$port-data"
@@ -31,6 +52,8 @@ if [ -n "$major" ] && [ "$major" -ge 18 ]; then
   data_target="/var/lib/postgresql"
 fi
 
+# When docker run fails after creating the container (e.g. port already allocated) it leaves it
+# in the "created" state, and dpg_set_version would then skip it forever.
 docker run \
   --shm-size 1gb \
   -e "POSTGRES_USER=postgres" \
@@ -42,5 +65,12 @@ docker run \
   --restart "${DPG_RESTART_POLICY:-no}" \
   -v "$DPG_DUMPS_DIR:$DPG_DUMPS_DIR" \
   -v "$data_source:$data_target" \
-  --name "postgres-docker-$DOCKER_POSTGRES_VERSION-$port" \
-  "postgres-docker-$DOCKER_POSTGRES_VERSION"
+  --name "$container_name" \
+  "postgres-docker-$DOCKER_POSTGRES_VERSION" \
+  || {
+    status=$?
+    if [ "$(docker inspect -f '{{.State.Status}}' "$container_name" 2>/dev/null)" = "created" ]; then
+      docker rm "$container_name" >/dev/null
+    fi
+    exit $status
+  }

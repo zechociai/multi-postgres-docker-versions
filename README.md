@@ -59,6 +59,8 @@ The command dpg_start starts a new docker container based on the ENV variables *
   dpg_start
 ```
 
+If the container already exists, dpg_start does not create a new one: it does nothing when it is running and runs `docker start` when it is stopped (extra `-e` options are then ignored; `dpg_stop` first to apply them).
+
 Postgres always listens on 5432 inside the container; **$DOCKER_POSTGRES_PORT** is the port published on the host. Containers created before this change listened on **$DOCKER_POSTGRES_PORT** inside too: recreate them (`dpg_stop` + `dpg_start`, data is kept) so the `psql`/`pg_dump` wrappers work on ports other than 5432.
 
 For Postgres 18+, the data volume/folder is mounted at `/var/lib/postgresql` (the official images moved PGDATA to `/var/lib/postgresql/<major>/docker`).
