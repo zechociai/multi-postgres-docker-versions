@@ -47,8 +47,3 @@ RUN set -eux; \
       apk add --no-cache --virtual .postgis-run-deps geos proj json-c protobuf-c libxml2 libstdc++; \
       apk del .postgis-build-deps; \
     fi
-
-# Add extra config here
-# Copy in the load-extensions script
-# COPY load_extensions.sh /docker-entrypoint-initdb.d/
-# COPY startup.sql /docker-entrypoint-initdb.d/
