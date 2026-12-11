@@ -2,22 +2,22 @@
 
 . "$(dirname "$0")/load_config.sh"
 
-# Usage: build.sh <version> [--pgvector] [--no-postgis]
+# Usage: build.sh <version> [--pgvector] [--postgis]
 # DPG_PGVECTOR=true (env or dpg.conf) is equivalent to --pgvector.
-# DPG_POSTGIS=false (env or dpg.conf) is equivalent to --no-postgis.
+# DPG_POSTGIS=true (env or dpg.conf) is equivalent to --postgis.
 
 version=$1
 shift
 
 pgvector="${DPG_PGVECTOR:-false}"
-postgis="${DPG_POSTGIS:-true}"
+postgis="${DPG_POSTGIS:-false}"
 
 for arg in "$@"; do
   case "$arg" in
     --pgvector) pgvector=true ;;
-    --no-postgis) postgis=false ;;
+    --postgis) postgis=true ;;
     *)
-      echo "Unknown option: $arg (supported: --pgvector, --no-postgis)" >&2
+      echo "Unknown option: $arg (supported: --pgvector, --postgis)" >&2
       exit 1
       ;;
   esac

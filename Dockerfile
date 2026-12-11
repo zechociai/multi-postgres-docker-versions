@@ -21,12 +21,12 @@ RUN set -eux; \
       apk del .build-deps; \
     fi
 
-# PostGIS, on by default. Disable with: dpg_build <version> --no-postgis
+# Optional PostGIS, off by default. Enable with: dpg_build <version> --postgis
 # Compiled against the image's own Postgres (the apk "postgis" package targets Alpine's
 # postgresql packages, not /usr/local); GEOS/PROJ/json-c/protobuf-c come from apk.
 # Raster (GDAL) is left out: it would add hundreds of MB for postgis_raster, which nobody uses here.
 # DOCKER_PG_LLVM_DEPS is set by the official alpine image to the clang/llvm its Postgres was built with.
-ARG WITH_POSTGIS=true
+ARG WITH_POSTGIS=false
 ARG POSTGIS_VERSION=3.6.4
 
 RUN set -eux; \

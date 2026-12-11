@@ -19,7 +19,7 @@ DPG_DATA_MODE=volume dpg_start
 | `DPG_BIND_ADDRESS` | `127.0.0.1` | Host address the port is published on. The container trusts every connection (no password), so by default only this machine can connect. Set `0.0.0.0` to expose it to the network |
 | `DPG_RESTART_POLICY` | `unless-stopped` | Docker restart policy (`no`, `on-failure`, `always`, `unless-stopped`). With `unless-stopped` the container comes back after a Colima/Mac restart; `dpg_stop` removes it, so it stays gone |
 | `DPG_PGVECTOR` | `false` | Build the image with the pgvector extension (same as `dpg_build <version> --pgvector`) |
-| `DPG_POSTGIS` | `true` | Build the image with PostGIS (`false` is the same as `dpg_build <version> --no-postgis`) |
+| `DPG_POSTGIS` | `false` | Build the image with PostGIS (same as `dpg_build <version> --postgis`) |
 
 On Linux/WSL2 keep the project (and `DPG_DATA_DIR`) inside the Linux filesystem, e.g. `~/docker/postgres`, not under `/mnt/c`. The folder used to be named `postgres-<version>` (no port): rename it to `postgres-<version>-<port>` to keep existing data.
 
@@ -52,7 +52,15 @@ To always build with pgvector on a machine, set `DPG_PGVECTOR=true` in **dpg.con
 
 The pgvector version is pinned in the Dockerfile (**PGVECTOR_VERSION**) and can be overridden with `--build-arg`. Note that the image tag is the same with or without the flag, so a plain `dpg_build 17` replaces a pgvector image by one without it.
 
-[PostGIS](https://postgis.net) is built in by default (needed e.g. by platform-api, whose dumps have `geometry` columns but no `CREATE EXTENSION`). It is compiled against the image's Postgres, without raster/GDAL support (`postgis_raster` is not available). Use `--no-postgis` (or `DPG_POSTGIS=false` in **dpg.conf**) for a smaller, faster build. The version is pinned in the Dockerfile (**POSTGIS_VERSION**).
+Add **--postgis** to build with [PostGIS](https://postgis.net) (off by default; needed e.g. by platform-api, whose dumps have `geometry` columns but no `CREATE EXTENSION`). It is compiled against the image's Postgres, without raster/GDAL support (`postgis_raster` is not available), and adds ~30s to the build and ~100MB to the image:
+
+```sh
+dpg_build 18 --postgis
+# both extensions
+dpg_build 18 --pgvector --postgis
+```
+
+To always build with PostGIS on a machine, set `DPG_POSTGIS=true` in **dpg.conf**. The version is pinned in the Dockerfile (**POSTGIS_VERSION**). As with pgvector, the image tag does not change, so a plain `dpg_build 18` replaces a PostGIS image by one without it.
 
 Having it in the image does not enable it: create the extension in each database **before** restoring a dump that uses it:
 
