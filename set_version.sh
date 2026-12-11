@@ -13,7 +13,9 @@ export DOCKER_POSTGRES_VERSION=$VERSION DOCKER_POSTGRES_PORT=$PORT
 
 echo "$container_id"
 
+# Only builds when the container does not exist yet. Otherwise dpg_start starts it if it is
+# stopped and warns when it is on an older image than the latest dpg_build.
 if [ -z "$container_id"  ]; then
   dpg_build "$VERSION"
-  dpg_start "${@:3}"
 fi
+dpg_start "${@:3}"

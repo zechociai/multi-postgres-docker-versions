@@ -9,11 +9,23 @@ if [ -n "$DOCKER_POSTGRES_PORT" ]; then
 fi
 
 container_name="postgres-docker-$DOCKER_POSTGRES_VERSION-$port"
+image_name="postgres-docker-$DOCKER_POSTGRES_VERSION"
+
+# An existing container keeps the image it was created from, so a later dpg_build does not reach it.
+warn_if_outdated() {
+  local container_image latest_image
+  container_image=$(docker inspect -f '{{.Image}}' "$container_name" 2>/dev/null)
+  latest_image=$(docker image inspect -f '{{.Id}}' "$image_name" 2>/dev/null)
+  if [ -n "$latest_image" ] && [ "$container_image" != "$latest_image" ]; then
+    echo "$container_name uses an older $image_name image; dpg_stop and dpg_start again to use the latest build (data is kept)" >&2
+  fi
+}
 
 case "$(docker inspect -f '{{.State.Status}}' "$container_name" 2>/dev/null)" in
   "") ;;
   running)
     echo "$container_name is already running"
+    warn_if_outdated
     exit 0
     ;;
   created)
@@ -24,6 +36,7 @@ case "$(docker inspect -f '{{.State.Status}}' "$container_name" 2>/dev/null)" in
     if [ $# -gt 0 ]; then
       echo "Starting the existing $container_name; ignoring: $* (dpg_stop and dpg_start again to apply them)" >&2
     fi
+    warn_if_outdated
     docker start "$container_name"
     exit $?
     ;;
@@ -66,7 +79,7 @@ docker run \
   -v "$DPG_DUMPS_DIR:$DPG_DUMPS_DIR" \
   -v "$data_source:$data_target" \
   --name "$container_name" \
-  "postgres-docker-$DOCKER_POSTGRES_VERSION" \
+  "$image_name" \
   || {
     status=$?
     if [ "$(docker inspect -f '{{.State.Status}}' "$container_name" 2>/dev/null)" = "created" ]; then
