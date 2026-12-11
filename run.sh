@@ -12,8 +12,10 @@ if [ -z "$container_id" ]; then
   exit 1
 fi
 
-# docker exec -t fails when stdin is not a terminal (pipes, redirects such as psql < file.sql)
-if [ ! -t 0 ]; then
+# docker exec -t fails when stdin is not a terminal (pipes, redirects such as psql < file.sql),
+# and when stdout is not one it would write CRLF line endings and mix stderr into the output
+# (psql -c '...' > out.csv).
+if [ ! -t 0 ] || [ ! -t 1 ]; then
   interactive_mode_flag="${interactive_mode_flag//t/}"
 fi
 
