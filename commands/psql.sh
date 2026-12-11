@@ -1,5 +1,3 @@
 #!/bin/bash
 
-params=$*
-
-~/docker/postgres/run.sh 'psql' -it "$params"
+exec "$(dirname "$0")/../run.sh" psql -it "$@"

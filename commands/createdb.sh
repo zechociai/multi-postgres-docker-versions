@@ -1,5 +1,3 @@
 #!/bin/bash
 
-params=$*
-
-~/docker/postgres/run.sh 'createdb' -i "$params"
+exec "$(dirname "$0")/../run.sh" createdb -i "$@"

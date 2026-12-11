@@ -1,5 +1,3 @@
 #!/bin/bash
 
-params=$*
-
-~/docker/postgres/run.sh 'createuser' -i "$params"
+exec "$(dirname "$0")/../run.sh" createuser -i "$@"
