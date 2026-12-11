@@ -28,3 +28,7 @@ DPG_RESTART_POLICY=unless-stopped
 
 # Build the image with the pgvector extension (same as dpg_build <version> --pgvector)
 DPG_PGVECTOR=false
+
+# Build the image with PostGIS (on by default; same as dpg_build <version> --no-postgis when false).
+# The extension still has to be created per database: CREATE EXTENSION postgis;
+DPG_POSTGIS=true
